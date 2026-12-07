@@ -33,8 +33,8 @@ jobs:
         with:
           dotnet-version: ${{ inputs.dotnet-version }}
       - name: Restore
-        run: dotnet restore $SOLUTION
+        run: dotnet restore ${SOLUTION:+"$SOLUTION"}
       - name: Build
-        run: dotnet build $SOLUTION --configuration "$CONFIGURATION" --no-restore
+        run: dotnet build ${SOLUTION:+"$SOLUTION"} --configuration "$CONFIGURATION" --no-restore
       - name: Test
-        run: dotnet test $SOLUTION --configuration "$CONFIGURATION" --no-build --verbosity normal
+        run: dotnet test ${SOLUTION:+"$SOLUTION"} --configuration "$CONFIGURATION" --no-build --verbosity normal
