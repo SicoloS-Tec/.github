@@ -1,10 +1,13 @@
-# Workflow reutilizável: lint (ruff) + testes (pytest) em matriz de versões do Python.
+# Workflow reutilizável: quality (ruff, mypy estrito, bandit) + testes com cobertura
+# em matriz Linux/Windows. Padrão: Python 3.13, cobertura mínima 90%.
+#
 # Uso no repositório chamador:
 #   jobs:
 #     ci:
 #       uses: SicoloS-Tec/.github/.github/workflows/python-ci.yml@main
 #       with:
-#         python-versions: '["3.10", "3.12"]'
+#         python-versions: '["3.13"]'
+#         coverage-fail-under: 90
 name: Python CI (reutilizável)
 
 on:
@@ -13,7 +16,15 @@ on:
       python-versions:
         description: "Lista JSON de versões do Python para a matriz de testes"
         type: string
-        default: '["3.10", "3.12"]'
+        default: '["3.13"]'
+      os:
+        description: "Lista JSON de runners (sistema operacional)"
+        type: string
+        default: '["ubuntu-latest", "windows-latest"]'
+      quality-python-version:
+        description: "Versão do Python no job de qualidade"
+        type: string
+        default: "3.13"
       working-directory:
         description: "Diretório do projeto"
         type: string
@@ -21,60 +32,94 @@ on:
       install-command:
         description: "Comando para instalar o projeto e dependências de dev"
         type: string
-        default: 'pip install -e ".[dev]"'
-      run-lint:
-        description: "Executa ruff check e ruff format --check"
+        default: 'python -m pip install -e ".[dev]"'
+      run-quality:
+        description: "Executa ruff, mypy e bandit"
         type: boolean
         default: true
+      bandit-targets:
+        description: "Caminhos analisados pelo Bandit"
+        type: string
+        default: "src"
+      coverage-fail-under:
+        description: "Percentual mínimo de cobertura (linhas)"
+        type: number
+        default: 90
       pytest-args:
         description: "Argumentos extras do pytest"
         type: string
-        default: "-q"
+        default: ""
 
 permissions:
   contents: read
 
+concurrency:
+  group: python-ci-${{ github.workflow }}-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUTF8: "1"
+
+# Ações fixadas por SHA; o comentário indica a versão.
 jobs:
-  lint:
-    name: Lint (ruff)
-    if: ${{ inputs.run-lint }}
+  quality:
+    name: quality
+    if: ${{ inputs.run-quality }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
+    env:
+      INSTALL_COMMAND: ${{ inputs.install-command }}
+      BANDIT_TARGETS: ${{ inputs.bandit-targets }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          python-version: "3.12"
-      - name: Instalar ruff
-        run: python -m pip install --upgrade pip ruff
-      - name: ruff check
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ inputs.quality-python-version }}
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -c "import os, subprocess, sys; raise SystemExit(subprocess.call(os.environ['INSTALL_COMMAND'], shell=True))"
+      - name: Ruff (lint)
         run: ruff check .
-      - name: ruff format (verificação)
+      - name: Ruff (formatação)
         run: ruff format --check .
+      - name: MyPy (estrito)
+        run: mypy
+      - name: Bandit
+        run: python -c "import os, subprocess, sys; raise SystemExit(subprocess.call(['bandit', '-r', *os.environ['BANDIT_TARGETS'].split()]))"
 
-  test:
-    name: Testes (py${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+  tests:
+    name: tests (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ${{ fromJSON(inputs.python-versions) }}
+        os: ${{ fromJSON(inputs.os) }}
+        python: ${{ fromJSON(inputs.python-versions) }}
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
     env:
       INSTALL_COMMAND: ${{ inputs.install-command }}
       PYTEST_ARGS: ${{ inputs.pytest-args }}
+      COVERAGE_FAIL_UNDER: ${{ inputs.coverage-fail-under }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          python-version: ${{ matrix.python-version }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
       - name: Instalar dependências
         run: |
           python -m pip install --upgrade pip
-          bash -c "$INSTALL_COMMAND"
-      - name: pytest
-        run: python -m pytest $PYTEST_ARGS
+          python -c "import os, subprocess, sys; raise SystemExit(subprocess.call(os.environ['INSTALL_COMMAND'], shell=True))"
+      - name: Testes com cobertura
+        run: python -c "import os, subprocess, sys; raise SystemExit(subprocess.call([sys.executable, '-m', 'coverage', 'run', '-m', 'pytest', *os.environ['PYTEST_ARGS'].split()]))"
+      - name: Cobertura mínima
+        run: python -m coverage report --fail-under=${{ inputs.coverage-fail-under }}

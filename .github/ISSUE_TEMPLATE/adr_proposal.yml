@@ -1,0 +1,44 @@
+name: Proposta de ADR
+description: Propor uma decisão arquitetural relevante (documento em docs/adr/)
+title: "[ADR]: "
+labels: ["ADR", "discussion", "status: triagem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mudanças arquiteturais significativas exigem um Architecture Decision Record.
+        Depois da discussão, abra um PR com o documento em `docs/adr/NNNN-titulo.md` (veja o modelo no repositório).
+        **Não inclua senhas, tokens ou dados de clientes.**
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexto
+      description: Descreva o problema, restrição ou motivação da decisão.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decisão proposta
+      description: Explique a decisão arquitetural que será adotada.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: Liste outras opções avaliadas e por que não foram escolhidas.
+    validations:
+      required: true
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequências
+      description: Descreva impactos esperados, positivos e negativos.
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: ADRs ou RFCs relacionadas
+      description: Liste documentos, issues ou componentes relacionados.

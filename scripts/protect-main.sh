@@ -15,7 +15,7 @@ ORG="SicoloS-Tec"
 DRY_RUN=false
 ONLY_REPO=""
 BRANCH="main"
-STATUS_CHECKS="${STATUS_CHECKS:-ci / Lint (ruff)|ci / Testes (py3.12)}"
+STATUS_CHECKS="${STATUS_CHECKS:-ci / quality|ci / tests (ubuntu-latest, 3.13)|ci / tests (windows-latest, 3.13)|pr-title / Validar título do PR}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

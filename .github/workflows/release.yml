@@ -1,42 +1,107 @@
-# Workflow reutilizável: cria uma Release no GitHub a partir de uma tag vX.Y.Z, com notas automáticas.
-# O chamador deve ser disparado por push de tag e conceder `contents: write`.
+# Workflow reutilizável: testa, constrói o pacote, gera SHA-256 e cria a Release no GitHub.
+# Disparado por tag vX.Y.Z ou <pacote>/vX.Y.Z. Não publica em índice de pacotes (PyPI).
+# O chamador deve conceder `contents: write`.
 name: Release (reutilizável)
 
 on:
   workflow_call:
     inputs:
+      python-version:
+        description: "Versão do Python usada no build e nos testes"
+        type: string
+        default: "3.13"
+      working-directory:
+        description: "Diretório do projeto"
+        type: string
+        default: "."
+      install-command:
+        description: "Comando para instalar o projeto e dependências de dev"
+        type: string
+        default: 'python -m pip install -e ".[dev]"'
+      run-tests:
+        description: "Executa pytest antes do build"
+        type: boolean
+        default: true
       prerelease-on-hyphen:
         description: "Marca como pré-release tags com sufixo (ex.: v1.0.0-rc1)"
         type: boolean
         default: true
+      changelog-path:
+        description: "Caminho do CHANGELOG citado nas notas da release"
+        type: string
+        default: "CHANGELOG.md"
 
 permissions:
   contents: read
 
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUTF8: "1"
+
 jobs:
   release:
-    name: Criar release
+    name: release
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
       PRERELEASE_ON_HYPHEN: ${{ inputs.prerelease-on-hyphen }}
+      CHANGELOG_PATH: ${{ inputs.changelog-path }}
+      INSTALL_COMMAND: ${{ inputs.install-command }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - name: Validar tag (vMAJOR.MINOR.PATCH)
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Validar tag (vMAJOR.MINOR.PATCH ou pacote/vMAJOR.MINOR.PATCH)
         run: |
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Tag '$TAG' fora do padrão vMAJOR.MINOR.PATCH"
+          if [[ ! "$TAG" =~ ^([A-Za-z0-9._-]+/)?v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' fora do padrão vMAJOR.MINOR.PATCH ou <pacote>/vMAJOR.MINOR.PATCH"
             exit 1
           fi
-      - name: Criar release
+      - name: Instalar dependências
         run: |
-          flags=(--generate-notes --title "$TAG" --verify-tag)
+          python -m pip install --upgrade pip build
+          python -c "import os, subprocess; raise SystemExit(subprocess.call(os.environ['INSTALL_COMMAND'], shell=True))"
+      - name: Testes
+        if: ${{ inputs.run-tests }}
+        run: python -m pytest
+      - name: Build
+        run: python -m build --outdir dist
+      - name: SHA-256 dos artefatos
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          dist = Path("dist")
+          lines = []
+          for path in sorted(dist.iterdir()):
+              if path.name == "SHA256SUMS" or not path.is_file():
+                  continue
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              lines.append(f"{digest}  {path.name}")
+          (dist / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          PY
+      - name: Release no GitHub (sem publicação em índice de pacotes)
+        run: |
+          flags=(--verify-tag --title "$TAG" --notes "Notas: ${CHANGELOG_PATH}. Hashes SHA-256 no arquivo SHA256SUMS.")
           if [[ "$PRERELEASE_ON_HYPHEN" == "true" && "$TAG" == *-* ]]; then
             flags+=(--prerelease)
           fi
-          gh release create "$TAG" "${flags[@]}" --repo "$GITHUB_REPOSITORY"
+          shopt -s nullglob
+          artifacts=(dist/*)
+          if [[ ${#artifacts[@]} -eq 0 ]]; then
+            echo "::error::Nenhum artefato em dist/"
+            exit 1
+          fi
+          gh release create "$TAG" "${artifacts[@]}" "${flags[@]}" --repo "$GITHUB_REPOSITORY"

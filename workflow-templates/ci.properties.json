@@ -1,7 +1,13 @@
 {
-  "name": "SicoloS — CI Python (ruff + pytest)",
-  "description": "Pipeline padrão da SicoloS: lint com ruff e testes com pytest, usando o workflow reutilizável da organização.",
+  "name": "SicoloS — CI Python (ruff, mypy, bandit, pytest)",
+  "description": "Pipeline padrão da SicoloS: ruff, mypy estrito, bandit e pytest com cobertura (90%) em Linux e Windows, via workflow reutilizável da organização.",
   "iconName": "octicon workflow",
-  "categories": ["Python", "Continuous integration"],
-  "filePatterns": ["pyproject\\.toml$", "requirements\\.txt$"]
+  "categories": [
+    "Python",
+    "Continuous integration"
+  ],
+  "filePatterns": [
+    "pyproject\\.toml$",
+    "requirements\\.txt$"
+  ]
 }
