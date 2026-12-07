@@ -1,0 +1,7 @@
+{
+  "name": "SicoloS — CI Python (ruff + pytest)",
+  "description": "Pipeline padrão da SicoloS: lint com ruff e testes com pytest, usando o workflow reutilizável da organização.",
+  "iconName": "octicon workflow",
+  "categories": ["Python", "Continuous integration"],
+  "filePatterns": ["pyproject\\.toml$", "requirements\\.txt$"]
+}

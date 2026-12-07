@@ -1,0 +1,78 @@
+name: 🐛 Bug
+description: Reportar um comportamento incorreto
+title: "[Bug] "
+labels: ["tipo: bug", "status: triagem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar! **Não inclua senhas, tokens ou dados de clientes.**
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o problema com clareza.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Robô RPA
+        - Work Queue
+        - Orquestradora
+        - Power Platform
+        - Python
+        - SQL
+        - Infra / CI
+        - Outra
+    validations:
+      required: true
+  - type: dropdown
+    id: ambiente
+    attributes:
+      label: Ambiente
+      options:
+        - Produção
+        - Homologação
+        - Desenvolvimento
+        - Local
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão / commit
+      placeholder: v1.2.3 ou hash do commit
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / evidências
+      description: Cole logs relevantes (sem dados sensíveis).
+      render: shell
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Confirmações
+      options:
+        - label: Procurei por issues duplicadas
+          required: true
+        - label: Não incluí informações sensíveis
+          required: true

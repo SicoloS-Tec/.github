@@ -1,0 +1,40 @@
+# Workflow reutilizável: restore, build e test de soluções .NET (robôs/serviços em C#).
+name: .NET CI (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      dotnet-version:
+        description: "Versão do SDK .NET"
+        type: string
+        default: "8.0.x"
+      solution:
+        description: "Caminho do .sln/.csproj (vazio = detecta no diretório)"
+        type: string
+        default: ""
+      configuration:
+        description: "Configuração de build"
+        type: string
+        default: "Release"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build e testes (.NET)
+    runs-on: ubuntu-latest
+    env:
+      SOLUTION: ${{ inputs.solution }}
+      CONFIGURATION: ${{ inputs.configuration }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ inputs.dotnet-version }}
+      - name: Restore
+        run: dotnet restore $SOLUTION
+      - name: Build
+        run: dotnet build $SOLUTION --configuration "$CONFIGURATION" --no-restore
+      - name: Test
+        run: dotnet test $SOLUTION --configuration "$CONFIGURATION" --no-build --verbosity normal

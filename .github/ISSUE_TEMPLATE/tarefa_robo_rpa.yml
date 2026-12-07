@@ -1,0 +1,77 @@
+name: 🤖 Tarefa de robô RPA
+description: Ticket para criar, alterar ou dar manutenção em um robô / fila / orquestração
+title: "[Robô] "
+labels: ["tipo: tarefa", "área: robô RPA", "status: triagem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use este formulário para demandas de **robôs, Work Queues e orquestradoras**.
+        **Não inclua credenciais nem dados reais de clientes.**
+  - type: input
+    id: robo
+    attributes:
+      label: Nome do robô / processo
+      placeholder: "Ex.: Robô Conciliação Bancária"
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo_demanda
+    attributes:
+      label: Tipo de demanda
+      options:
+        - Novo robô
+        - Alteração de regra de negócio
+        - Correção / sustentação
+        - Nova Work Queue / ajuste de fila
+        - Ajuste na orquestradora / agendamento
+        - Integração (API, banco, Power Platform)
+        - Outro
+    validations:
+      required: true
+  - type: input
+    id: cliente
+    attributes:
+      label: Cliente / área solicitante
+  - type: textarea
+    id: processo
+    attributes:
+      label: Descrição do processo (AS-IS / TO-BE)
+      description: Passo a passo do processo, sistemas envolvidos, volume e frequência.
+    validations:
+      required: true
+  - type: textarea
+    id: entradas_saidas
+    attributes:
+      label: Entradas e saídas
+      description: Origem dos dados (planilha, banco, e-mail, fila), destino e formato esperado.
+  - type: textarea
+    id: excecoes
+    attributes:
+      label: Exceções de negócio e tratamento
+      description: O que fazer em caso de dado inválido, sistema fora do ar, item duplicado etc.
+  - type: input
+    id: agendamento
+    attributes:
+      label: Agendamento / SLA
+      placeholder: "Ex.: dias úteis às 07:00, SLA de 2h"
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade sugerida
+      options:
+        - Baixa
+        - Média
+        - Alta
+        - Crítica
+    validations:
+      required: true

@@ -1,0 +1,18 @@
+# Starter workflow SicoloS: CI padrão (Python) via workflow reutilizável da organização.
+name: CI
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    uses: SicoloS-Tec/.github/.github/workflows/python-ci.yml@main
+    with:
+      python-versions: '["3.10", "3.12"]'

@@ -1,0 +1,51 @@
+# Workflow reutilizável de segurança (gratuito em repositórios públicos):
+#  - CodeQL (análise estática)
+#  - Dependency Review (somente em pull requests)
+# O workflow chamador PRECISA conceder: contents: read, security-events: write, actions: read, pull-requests: read.
+name: Segurança (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      languages:
+        description: "Linguagens do CodeQL, separadas por vírgula (ex.: python,csharp)"
+        type: string
+        default: "python"
+      fail-on-severity:
+        description: "Severidade mínima que falha o Dependency Review"
+        type: string
+        default: "high"
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ inputs.languages }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ inputs.languages }}"
+
+  dependency-review:
+    name: Dependency Review
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: ${{ inputs.fail-on-severity }}

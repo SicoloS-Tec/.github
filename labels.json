@@ -1,0 +1,35 @@
+[
+  {"name": "tipo: bug", "color": "d73a4a", "description": "Algo não está funcionando como esperado"},
+  {"name": "tipo: feature", "color": "a2eeef", "description": "Nova funcionalidade ou melhoria"},
+  {"name": "tipo: tarefa", "color": "0075ca", "description": "Tarefa / ticket de trabalho (ex.: robô RPA)"},
+  {"name": "tipo: documentação", "color": "0052cc", "description": "Melhorias ou correções de documentação"},
+  {"name": "tipo: manutenção", "color": "cfd3d7", "description": "Refatoração, dependências, CI e débito técnico"},
+  {"name": "tipo: segurança", "color": "b60205", "description": "Relacionado a segurança"},
+  {"name": "tipo: dúvida", "color": "d876e3", "description": "Pedido de informação ou esclarecimento"},
+
+  {"name": "prioridade: crítica", "color": "b60205", "description": "Produção parada ou risco alto: atuar imediatamente"},
+  {"name": "prioridade: alta", "color": "d93f0b", "description": "Resolver no ciclo atual"},
+  {"name": "prioridade: média", "color": "fbca04", "description": "Planejar para os próximos ciclos"},
+  {"name": "prioridade: baixa", "color": "0e8a16", "description": "Quando houver capacidade"},
+
+  {"name": "status: triagem", "color": "ededed", "description": "Aguardando análise e priorização"},
+  {"name": "status: pronto", "color": "c2e0c6", "description": "Refinado e pronto para iniciar"},
+  {"name": "status: em andamento", "color": "1d76db", "description": "Em desenvolvimento"},
+  {"name": "status: aguardando revisão", "color": "5319e7", "description": "PR aberto aguardando review"},
+  {"name": "status: bloqueado", "color": "e99695", "description": "Impedido por dependência ou informação externa"},
+  {"name": "status: aguardando cliente", "color": "f9d0c4", "description": "Aguardando retorno do cliente/solicitante"},
+
+  {"name": "área: robô RPA", "color": "006b75", "description": "Robôs de automação de processos"},
+  {"name": "área: work queue", "color": "0e8a8a", "description": "Filas de trabalho e reprocessamento"},
+  {"name": "área: orquestradora", "color": "1f6f78", "description": "Orquestração e agendamento de robôs"},
+  {"name": "área: power platform", "color": "742774", "description": "Power Automate, Power Apps, Power BI"},
+  {"name": "área: python", "color": "3572a5", "description": "Código Python"},
+  {"name": "área: sql", "color": "4479a1", "description": "Banco de dados e consultas SQL"},
+  {"name": "área: infra/ci", "color": "bfd4f2", "description": "Pipelines, GitHub Actions e infraestrutura"},
+
+  {"name": "good first issue", "color": "7057ff", "description": "Bom para quem está começando"},
+  {"name": "help wanted", "color": "008672", "description": "Ajuda extra é bem-vinda"},
+  {"name": "duplicada", "color": "cfd3d7", "description": "Esta issue/PR já existe"},
+  {"name": "não será feito", "color": "ffffff", "description": "Fora de escopo ou descartado"},
+  {"name": "dependencies", "color": "0366d6", "description": "Atualização de dependências (Dependabot)"}
+]
